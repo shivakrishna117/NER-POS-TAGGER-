@@ -1,134 +1,30 @@
-# NER and POS Tagger Experiments
+# NER and POS Tagging Experiments
 
-[![Python Version](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
+A course assignment (Colab notebook exported to `ner_and_pos_.py`) with two tasks:
 
-## Highlights
+1. **NER on English (CoNLL-2003).** I load the CoNLL-2003 validation set and tag it with two pre-trained taggers: NLTK's `ne_chunk` and the Stanford NER 3-class CRF model (via NLTK's `StanfordNERTagger`). For the Stanford tagger I map the CoNLL labels to its classes (B-/I-PER to PERSON, LOC to LOCATION, ORG to ORGANIZATION) and compute token-level accuracy against the gold labels. I also find the most common entity.
+2. **POS tagging for Telugu (Universal Dependencies).** I load the UD Telugu-MTG treebank (UD v2.9), map its UPOS tags to NLTK's universal tagset, and measure how well NLTK's default tagger does on it.
 
-- **Full NLP Pipeline:** End-to-end code for Named Entity Recognition (NER, English) and Part-of-Speech (POS) Tagging (Telugu) using real research datasets.
-- **Cross-lingual & Multitool:** Applies both industry-standard tools ([Stanford NER](https://nlp.stanford.edu/software/CRF-NER.html), [NLTK](https://www.nltk.org/)) and custom benchmarking approaches.
-- **Strong Results:** Integrates advanced models, reports high accuracy, and provides insightful tag analysis for multiple languages.
-- **Reproducible & Extensible:** Auto-downloads data/models, clear documentation, and modular code for easy adaptation.
+No model is trained here. Both tasks evaluate existing taggers.
 
----
+## What I learned
 
-## Overview
+- Token-level accuracy on NER is inflated by the `O` tag, which covers most tokens. Entity-level F1 is the better measure.
+- The Stanford 3-class model has no MISC class, so every MISC token counts as an error unless it is mapped to `O`.
+- NLTK's default POS tagger is trained on English, so its accuracy on Telugu is low. A tagger trained on the Telugu treebank itself (for example a CRF or a BiLSTM) is the obvious next step.
 
-This repository contains practical, reproducible pipelines for:
+## Running it
 
-- **NER on English** using the [CoNLL-2003 dataset](https://www.clips.uantwerpen.be/conll2003/ner/)
-- **POS Tagging for Telugu** using [Universal Dependencies Telugu](https://universaldependencies.org/treebanks/ud_telugu-tr.html)
-- Benchmarking via [NLTK](https://www.nltk.org/) and [Stanford NER](https://nlp.stanford.edu/software/CRF-NER.html)
+The script is a Colab export and still contains notebook shell commands (`!wget`, `!pip`). Open it in Colab, or turn those lines into normal shell commands first. It needs Java for Stanford NER, plus:
 
----
-
-## Contents
-
-- `ner_and_pos.py` — Unified script for both NER and POS experiments.
-- Data/model folders auto-generated for reproducibility.
-
----
-
-## Datasets & Tools
-
-- [CoNLL-2003 NER dataset](https://www.clips.uantwerpen.be/conll2003/ner/)
-- [Universal Dependencies Telugu](https://universaldependencies.org/treebanks/ud_telugu-tr.html)
-- [Stanford NER (CRF Classifier)](https://nlp.stanford.edu/software/CRF-NER.html)
-- [NLTK](https://www.nltk.org/)
-- [conllu (PyPI)](https://pypi.org/project/conllu/)
-
----
-
-## Requirements
-
-- Python 3.x
-- `nltk`, `conllu`
-- `wget`, `unzip`, `tar` (for dataset management on Linux/macOS)
-- Java (required for Stanford NER JAR)
-- Stanford NER models
-
----
-
-## Installation & Setup
-
-1. **Clone the repository**
-    ```bash
-    git clone https://github.com/shivakrishna117/ner-pos-experiments.git
-    cd ner-pos-experiments
-    ```
-2. **Install Python dependencies**
-    ```bash
-    pip install nltk conllu
-    ```
-3. **Download datasets/models**
-    - The main script will attempt downloads automatically if not present.
-    - For manual Stanford NER download: [Stanford NER Download](https://nlp.stanford.edu/software/CRF-NER.html)
-
----
-
-## Usage
-
-Run all experiments:
 ```bash
-python ner_and_pos.py
-```
-Or, open in a Jupyter Notebook for stepwise exploration.
-
----
-
-## Features
-
-- Automated downloads and preparation for CoNLL-2003 and UD Telugu datasets.
-- NER tagging (NLTK + Stanford NER), POS tagging (NLTK), tag analysis, accuracy reporting.
-- Cross-language and cross-tool benchmarking.
-- Sample outputs and in-code documentation.
-- Easily extensible for new datasets, annotation schemas, or languages.
-
----
-
-## Example Output
-
-```text
-Downloading CoNLL-2003 NER data...
-Loading dataset...
-Running NER tagger (Stanford NER)...
-Accuracy: 91.2%
-Most common NER tag: PERSON
-Example tagged sentence:
-[('Barack', 'PERSON'), ('Obama', 'PERSON'), ('was', 'O'), ('born', 'O'), ('in', 'O'), ('Hawaii', 'LOCATION'), ('.', 'O')]
-
-Downloading UD Telugu treebank...
-Evaluating POS tagger...
-Accuracy: 86.7%
-Most common POS tag: NOUN
-Example tagged sentence:
-[('మీరు', 'PRON'), ('పుస్తకం', 'NOUN'), ('చదవాలి', 'VERB'), ('.', 'PUNCT')]
+pip install nltk conllu
 ```
 
----
+## Data and tools
 
-## File Structure
+- CoNLL-2003 (copy from [davidsbatista/NER-datasets](https://github.com/davidsbatista/NER-datasets))
+- [UD Telugu-MTG](https://universaldependencies.org/treebanks/te_mtg/index.html), UD v2.9
+- [Stanford NER 4.2.0](https://nlp.stanford.edu/software/CRF-NER.html), [NLTK](https://www.nltk.org/), [conllu](https://pypi.org/project/conllu/)
 
-- `ner_and_pos.py` — Main code file for all experiments.
-- Downloaded data/models in auto-generated subdirectories.
-
----
-
-## Notes
-
-- Designed for Linux-like environments; minor edits required for Windows users.
-- Stanford NER requires Java.
-- Results may vary by dataset split, model version, or environment.
-
----
-
-## License
-
-MIT License  
-Review licenses for each dataset/tool ([CoNLL](https://www.clips.uantwerpen.be/conll2003/ner/), [UD](https://universaldependencies.org/treebanks/ud_telugu-tr.html), [Stanford NER](https://nlp.stanford.edu/software/CRF-NER.html), [NLTK](https://www.nltk.org/)) before re-use.
-
----
-
-
-
-This project demonstrates my ability to manage the full machine learning lifecycle: from raw data handling and model selection to result interpretation—in both English and resource-poor languages. 
+Check each dataset's and tool's license before reuse.
